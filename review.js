@@ -2,7 +2,7 @@ const Review = (function buildReview(){
   const isTarget=()=>typeof CUR_KEY==="undefined"||CUR_KEY==="weld_co2"||CUR_KEY==="weld_arc";
   const tidy=s=>String(s||"").replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,"($1)÷($2)").replace(/<sup>/g,"^").replace(/<br\s*\/?>|<\/li>/gi," ").replace(/<[^>]*>/g,"").replaceAll("&nbsp;"," ").replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&amp;","&").replace(/\s+/g," ").trim();
   const norm=s=>tidy(s).toLowerCase().replace(/[^\da-z가-힣]/g,"");
-  const plainNeg=/아닌\s*(것|내용|항목|경우|방법|이유|사항|기호|법|재료|종류|요인|뜻|대상)|않[은는]\s*(것|내용|항목|경우|사항|방법|대상)|틀린|틀리게|잘못|거리가\s*(가장\s*)?먼|관련[성이 ]*가?\s*가장\s*(작|적)|해당[^\s]*\s*않|볼\s*수\s*없|옳지\s*못/;
+  const plainNeg=/아닌\s*(것|내용|항목|경우|방법|이유|사항|기호|법|재료|종류|요인|뜻|대상)|않[은는]\s*(것|내용|항목|경우|사항|방법|대상)|틀린|틀리게|부적절한|단점이\s*아닌|잘못|(?:거리|관계|관련[성도]?)[가이]?\s*(?:가장\s*)?(?:먼|적은|작은|없는)|관련[성이 ]*가?\s*가장\s*(작|적)|해당[^\s]*\s*않|볼\s*수\s*없|옳지\s*못/;
   const splitEx=s=>s.split(/<br\s*\/?>|<\/li>|(?<=[다요음임됨])\.\s+|(?=[①②③④])/).map(tidy).filter(t=>t.length>3);
   const sign=(it)=> (it.q+"|"+it.o.join("|")+"|"+it.a).split("").reduce((a,b)=>Math.imul(a^b.charCodeAt(0),16777619),2166136261)>>>0;
   function written(it){
@@ -203,6 +203,7 @@ const Review = (function buildReview(){
 };
   function link(text,path){return `<a target="_blank" rel="noopener noreferrer" href="https://www.law.go.kr/법령/${path}">${text} ↗</a>`}
   function refs(it){
+    if(it.id==="2026-05-02:40"&&written(it))return `<div class="ref">${link("안전보건규칙 제657조 · 유해요인 조사","산업안전보건기준에관한규칙/제657조")}</div>`;
     if(it.id==="2026-05-02:17"&&written(it))return `<details class="quiz"><summary>확인 문제 · 반장이 작업 전에 팀원의 안전모 턱끈을 확인한다면?</summary><p>관리감독자의 현장 점검·착용 지도예요. 안전모를 구입하면서 적격품인지 확인하는 업무를 총괄하면 안전보건관리책임자예요.</p></details><div class="ref">같은 제15조여도 법과 시행령은 달라요.<br>${link("법 제15조 · 책임자","산업안전보건법/제15조")}${link("법 제16조 · 관리감독자","산업안전보건법/제16조")}${link("시행령 제15조 · 구체적 업무","산업안전보건법시행령/제15조")}</div>`;
     return "";
   }
@@ -224,9 +225,10 @@ const Review = (function buildReview(){
       const label=right?(selected?"내 답 · 정답":"정답"):(selected?"내 답 · 오답":"제외");
       return `<div class="choice${right?" isKey":selected?" isMine":""}"><span class="optionWords"><span class="sign">${MARK[n]}</span><span class="badge">${label}</span>${o}</span><span class="why">${escHtml(right&&!row&&why[i]===base.head?(neg?"이 보기가 문제에서 찾는 예외에 해당해요.":"문제 조건에 맞는 내용이에요."):why[i])}</span></div>`;
     }).join("");
+    const diagram=u?.ask&&typeof Basics!=="undefined"&&Basics.printFig?Basics.printFig(u):"";
     const lessonDetails=u?.example?`<p><b>예시</b> ${escHtml(u.example)}</p>`:u?.points?.length?`<p>${u.points.slice(0,3).join("<br>")}</p>`:"";
     const check=u?.ask?`<details class="quiz"><summary>스스로 확인하기 · ${escHtml(u.ask)}</summary><p><b>${escHtml(u.yes)}</b> ${escHtml(u.why)}</p></details>`:"";
-    return `<section class="reasonNote" aria-label="개념 다시 보기"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번 · 정답 ${MARK[it.a]}</div><h3>${escHtml(title)}</h3>${summary?`<p>${escHtml(summary)}</p>`:""}${lessonDetails}${clue}<div class="think"><strong>${wrong?`내 선택 ${MARK[mine]} · 왜 틀렸을까요?`:neg?"예외를 찾는 문제예요":"풀이 기준"}</strong>${escHtml(note)}${wrong&&neg?`<br><b>주의</b> ${help}`:""}</div><h4>보기별 해설</h4>${cards}${refs(it)}${check}${row?"":'<span class="ref">기출 기본 해설을 바탕으로 정리한 비교입니다. 보기별 세부 근거가 부족한 경우 정답의 근거를 함께 표시해요.</span>'}</section>`;
+    return `<section class="reasonNote" aria-label="개념 다시 보기"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번 · 정답 ${MARK[it.a]}</div><h3>${escHtml(title)}</h3>${summary?`<p>${escHtml(summary)}</p>`:""}${diagram}${lessonDetails}${clue}<div class="think"><strong>${wrong?`내 선택 ${MARK[mine]} · 왜 틀렸을까요?`:neg?"예외를 찾는 문제예요":"풀이 기준"}</strong>${escHtml(note)}${wrong&&neg?`<br><b>주의</b> ${help}`:""}</div><h4>보기별 해설</h4>${cards}${refs(it)}${check}${row?"":'<span class="ref">기출 기본 해설을 바탕으로 정리한 비교입니다. 보기별 세부 근거가 부족한 경우 정답의 근거를 함께 표시해요.</span>'}</section>`;
   }
   function sample(){
     const m=/^\?review=([a-z0-9-]+):(\d+)$/.exec(location.search);
