@@ -260,6 +260,57 @@ const Review = (function buildReview(){
     if(it.id==="2026-05-02:17"&&written(it))return `<details class="quiz"><summary>확인 문제 · 반장이 작업 전에 팀원의 안전모 턱끈을 확인한다면?</summary><p>관리감독자의 현장 점검·착용 지도예요. 안전모를 구입하면서 적격품인지 확인하는 업무를 총괄하면 안전보건관리책임자예요.</p></details><div class="ref">같은 제15조여도 법과 시행령은 달라요.<br>${link("법 제15조 · 책임자","산업안전보건법/제15조")}${link("법 제16조 · 관리감독자","산업안전보건법/제16조")}${link("시행령 제15조 · 구체적 업무","산업안전보건법시행령/제15조")}</div>`;
     return "";
   }
+  // Only show a registered example while both question signatures still match.
+  const relatedExamples={"2026-01-01:21":[1496978580,["2019-01-01:57",3456887897]],
+    "2026-01-01:22":[1822775292,["2025-07-02:15",440864354]],
+    "2026-01-01:23":[3388972052,["2026-07-02:18",3785994137]],
+    "2026-01-01:24":[1953922526,["2025-07-02:3",2711951472]],
+    "2026-01-01:25":[2651249828,["2019-07-02:5",664551917]],
+    "2026-01-01:26":[316767307,["2025-01-01:16",67198688]],
+    "2026-01-01:27":[1013399913,["2013-01-27:7",1888944161]],
+    "2026-01-01:28":[3729064940,["2025-01-01:38",756279203]],
+    "2026-01-01:29":[386254334,["2025-07-02:33",938988408]],
+    "2026-01-01:30":[4195085000,["2025-07-02:1",2028101614]],
+    "2026-01-01:31":[532877418,["2023-07-02:26",1663717798]],
+    "2026-01-01:32":[2542325687,["2019-01-01:34",783384957]],
+    "2026-01-01:33":[3528738208,["2025-01-01:26",3919694850]],
+    "2026-01-01:35":[3814240751,["2023-01-01:18",2619852783]],
+    "2026-01-01:36":[3378260042,["2025-07-02:47",2553005693]],
+    "2026-01-01:37":[589557822,["2025-07-02:37",2384975324]],
+    "2026-01-01:38":[652585753,["2025-07-02:44",2966539429]],
+    "2026-01-01:39":[4074731644,["2025-07-02:33",938988408]],
+    "2026-01-01:40":[4039777611,["2025-07-02:49",2278048587]],
+    "co2-2016-04-02:21":[1092916276,["co2-2016-07-10:2",883717295]],
+    "co2-2016-04-02:22":[2254263527,["co2-2012-10-20:32",614636084]],
+    "co2-2016-04-02:23":[1182775268,["co2-2015-10-10:30",1230703893]],
+    "co2-2016-04-02:24":[3266226958,["co2-2016-07-10:30",2057689366]],
+    "co2-2016-04-02:25":[3816833084,["co2-2016-07-10:6",2972787887]],
+    "co2-2016-04-02:26":[272955562,["co2-2014-04-06:16",769840738]],
+    "co2-2016-04-02:27":[1367027437,["co2-2012-07-22:14",3573138959]],
+    "co2-2016-04-02:28":[3907478337,["co2-2016-01-24:27",4214924243]],
+    "co2-2016-04-02:29":[2337650287,["co2-2016-07-10:34",1293913045]],
+    "co2-2016-04-02:30":[872997609,["co2-2015-10-10:29",2165946244]],
+    "co2-2016-04-02:31":[1129713851,["co2-2016-01-24:24",2357354990]],
+    "co2-2016-04-02:32":[3061661293,["co2-2016-07-10:30",2057689366]],
+    "co2-2016-04-02:33":[4206016732,["co2-2016-07-10:34",1293913045]],
+    "co2-2016-04-02:34":[2795006261,["co2-2015-07-19:37",3271325222]],
+    "co2-2016-04-02:35":[4148748043,["co2-2015-01-25:1",1961377816]],
+    "co2-2016-04-02:36":[3955056537,["co2-2015-01-25:31",807517527]],
+    "co2-2016-04-02:37":[1329853193,["co2-2016-07-10:31",2609332732]],
+    "co2-2016-04-02:38":[1287127656,["co2-2016-01-24:7",3778645191]],
+    "co2-2016-04-02:39":[3376662703,["co2-2016-01-24:12",1021914434]],
+    "co2-2016-04-02:40":[68728223,["co2-2016-07-10:44",1341825078]]};
+  function otherExams(it){
+    const group=relatedExamples[it.id];
+    if(!group || group[0]!==sign(it))return "";
+    const rows=group.slice(1).map(([id,stamp,prompt,answer])=>{
+      const item=Q[id];
+      if(!item || item.rid===it.rid || sign(item)!==stamp)return "";
+      const label=escHtml(item.rlabel+" "+item.n+"번");
+      return `<div class="choice"><div class="ref" style="margin-top:0"><a href="?review=${encodeURIComponent(item.rid)}:${item.n}" target="_blank" rel="noopener noreferrer">${label} · 원문 보기 ↗</a></div>${escHtml(prompt||tidy(item.q))}<details><summary>이 문제에서 고를 보기</summary><p>${escHtml(answer||MARK[item.a]+" "+tidy(item.o[item.a-1]))}</p></details></div>`;
+    }).join("");
+    return rows?'<h4>다른 회차에서는 이렇게 나왔어요</h4>'+rows:"";
+  }
   function html(id,mine){
     const it=Q[id];
     if(!it||!isTarget())return "";
@@ -281,7 +332,7 @@ const Review = (function buildReview(){
     const diagram=u?.ask&&typeof Basics!=="undefined"&&Basics.printFig?Basics.printFig(u):"";
     const lessonDetails=u?.example?`<p><b>예시</b> ${escHtml(u.example)}</p>`:u?.points?.length?`<p>${u.points.slice(0,3).join("<br>")}</p>`:"";
     const check=u?.ask?`<details class="quiz"><summary>스스로 확인하기 · ${escHtml(u.ask)}</summary><p><b>${escHtml(u.yes)}</b> ${escHtml(u.why)}</p></details>`:"";
-    return `<section class="reasonNote" aria-label="개념 다시 보기"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번 · 정답 ${MARK[it.a]}</div><h3>${escHtml(title)}</h3>${summary?`<p>${escHtml(summary)}</p>`:""}${diagram}${lessonDetails}${clue}<div class="think"><strong>${wrong?`내 선택 ${MARK[mine]} · 왜 틀렸을까요?`:neg?"예외를 찾는 문제예요":"풀이 기준"}</strong>${escHtml(note)}${wrong&&neg?`<br><b>주의</b> ${help}`:""}</div><h4>보기별 해설</h4>${cards}${row?checkAgain(it):""}${refs(it)}${check}${row?"":'<span class="ref">기출 기본 해설을 바탕으로 정리한 비교입니다. 보기별 세부 근거가 부족한 경우 정답의 근거를 함께 표시해요.</span>'}</section>`;
+    return `<section class="reasonNote" aria-label="개념 다시 보기"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번 · 정답 ${MARK[it.a]}</div><h3>${escHtml(title)}</h3>${summary?`<p>${escHtml(summary)}</p>`:""}${otherExams(it)}${diagram}${lessonDetails}${clue}<div class="think"><strong>${wrong?`내 선택 ${MARK[mine]} · 왜 틀렸을까요?`:neg?"예외를 찾는 문제예요":"풀이 기준"}</strong>${escHtml(note)}${wrong&&neg?`<br><b>주의</b> ${help}`:""}</div><h4>보기별 해설</h4>${cards}${row?checkAgain(it):""}${refs(it)}${check}${row?"":'<span class="ref">기출 기본 해설을 바탕으로 정리한 비교입니다. 보기별 세부 근거가 부족한 경우 정답의 근거를 함께 표시해요.</span>'}</section>`;
   }
   function sample(){
     const m=/^\?review=([a-z0-9-]+):(\d+)$/.exec(location.search);
