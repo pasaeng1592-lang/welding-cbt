@@ -12,9 +12,9 @@ const Review = (function buildReview(){
   // 회차별 상세해설(review/<회차>.js)과 비교 학습 카드(review/cards.js)는 그 회차 문제를 볼 때 한 번만 불러와요.
   // 값은 파일 내용으로 만든 버전이고 node review/check.js --write 가 채워요.
   const packs={
-    "co2-2015-10-10":"640f5c3880-22239",
-    "cards":"26daf78901-34992",
-    "2025-01-01":"5dcc91e729-24366"
+    "co2-2015-10-10":"91e0fa70a3-43614",
+    "cards":"3b369fc19f-51650",
+    "2025-01-01":"d3dfe74fd4-46463"
   };
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
