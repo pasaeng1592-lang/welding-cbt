@@ -9,6 +9,52 @@ const Review = (function buildReview(){
     const row=window.CBT_REASONS?.[it.id];
     return row&&row.length>=6&&row[0]===sign(it)?row:null;
   }
+  // 회차별 상세해설(review/<회차>.js)과 비교 학습 카드(review/cards.js)는 그 회차 문제를 볼 때 한 번만 불러와요.
+  // 값은 파일 내용으로 만든 버전이고 node review/check.js --write 가 채워요.
+  const packs={
+    "co2-2015-10-10":"640f5c3880-22239",
+    "cards":"26daf78901-34992",
+    "2025-01-01":"5dcc91e729-24366"
+  };
+  const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
+  function pull(name){
+    if(!packs[name]||pulled.has(name))return;
+    pulled.set(name,"load");
+    const tag=document.createElement("script");
+    tag.src="./review/"+name+".js?v="+packs[name];
+    tag.onload=()=>{pulled.set(name,"ok");redraw()};
+    tag.onerror=()=>{pulled.set(name,"no");tag.remove();redraw()};
+    document.head.appendChild(tag);
+  }
+  function prepare(rid,again){
+    if(!isTarget()||!packs[rid])return;
+    for(const name of ["cards",rid]){
+      if(again&&pulled.get(name)==="no")pulled.delete(name);
+      pull(name);
+    }
+  }
+  const waiting=rid=>!!packs[rid]&&["cards",rid].some(name=>packs[name]&&!/^(ok|no)$/.test(pulled.get(name)||""));
+  function addPack(rid,items){for(const n of Object.keys(items))deep.set(rid+":"+n,items[n])}
+  function addCards(items){Object.assign(ideas,items)}
+  // 먼저 쓴 해설(CBT_REASONS)이 있으면 그대로 두고, 확인값이 지금 문제와 같을 때만 상세해설을 써요.
+  function study(it){
+    const x=deep.get(it.id);
+    return x&&!written(it)&&x.sign===sign(it)&&x.why?.length===4?x:null;
+  }
+  function wake(again){
+    for(const el of document.querySelectorAll(".reasonNote[data-wait]"))if(!el.closest("details:not([open])"))prepare(el.dataset.wait.split(":")[0],again);
+  }
+  function redraw(){
+    for(const el of document.querySelectorAll(".reasonNote[data-wait]")){
+      const id=el.dataset.wait;
+      if(typeof Q!=="undefined"&&Q[id]&&!waiting(Q[id].rid))el.outerHTML=html(id,Number(el.dataset.mine)||0);
+    }
+    for(const el of document.querySelectorAll("[data-basic]")){
+      const it=typeof Q!=="undefined"&&Q[el.dataset.basic];
+      if(it&&study(it)?.basic)el.innerHTML=basic(it);
+    }
+  }
+  document.addEventListener("toggle",e=>{if(e.target.open)wake(true)},true);
   const lessonCache=new Map();
   function lesson(it){
     const key=typeof CUR_KEY==="undefined"?"safety":CUR_KEY;
@@ -298,8 +344,9 @@ const Review = (function buildReview(){
     return note&&isTarget()&&note[0]===sign(it)&&written(it)?note:null;
   }
   function basic(it){
-    const brief=studyNote(it)?.[1];
-    return brief?escHtml(brief):it.ex;
+    const brief=studyNote(it)?.[1]||study(it)?.basic;
+    // 수식 변환 때 깨진 왼쪽 괄호(≤ft()는 화면에서만 바로잡고 원문 데이터는 그대로 둬요.
+    return brief?escHtml(brief):it.ex.replaceAll("≤ft(","(");
   }
   function reading(it){
     const links=studyNote(it)?.[2];
@@ -422,9 +469,59 @@ const Review = (function buildReview(){
     }).join("");
     return rows?'<h4>다른 회차에서는 이렇게 나왔어요</h4>'+rows:"";
   }
+  // 상세해설 본문은 일반 글이에요. **굵게** 표시만 바꿔 줘요.
+  const rich=t=>escHtml(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  const flow=list=>'<div class="flow">'+[].concat(list||[]).map(t=>"<p>"+rich(t)+"</p>").join("")+"</div>";
+  const part=(name,body)=>body?`<h4 class="deepPart">${escHtml(name)}</h4>${body}`:"";
+  function idea(entry){
+    const [,n,key]=/^(?:(\d):)?(.+)$/.exec(entry)||[],c=ideas[key];
+    if(!c)return "";
+    const facts=(c.facts||[]).map(([k,v])=>`<p><b>${escHtml(k)}</b> ${rich(v)}</p>`).join("");
+    return `<div class="choice idea"><span class="optionWords">${n?`<span class="sign">${MARK[n]}</span>`:""}${escHtml(c.name)}</span>${c.en?`<small>${escHtml(c.en)}</small>`:""}${flow(c.what)}${c.scene?`<p class="basis"><b>${escHtml(c.label||"예를 들면")}</b> ${rich(c.scene)}</p>`:""}${facts?`<details><summary>${escHtml(c.more||"더 자세히")}</summary>${facts}</details>`:""}</div>`;
+  }
+  function pastExams(it,x){
+    return (x.past||[]).map(([id,stamp,change,answer])=>{
+      const item=Q[id];
+      if(!item||item.rid===it.rid||sign(item)!==stamp)return "";
+      const label=escHtml(item.rlabel+" "+item.n+"번");
+      return `<div class="choice"><div class="ref" style="margin-top:0"><a href="?review=${encodeURIComponent(item.rid)}:${item.n}" target="_blank" rel="noopener noreferrer">${label} · 원문 보기 ↗</a></div><p><b>${item.q}</b>${item.fig?" (그림은 원문에서 확인하세요)":""}</p><p class="pastOpts">${item.o.map((o,i)=>`<span>${MARK[i+1]} ${o}</span>`).join("")}</p>${change?`<p class="basis"><b>달라진 점</b> ${rich(change)}</p>`:""}<details><summary>정답과 풀이 펼치기</summary><p><b>${MARK[item.a]} ${item.o[item.a-1]}</b></p>${answer?`<p>${rich(answer)}</p>`:""}</details></div>`;
+    }).join("");
+  }
+  function twins(x){
+    const links=(x.same||[]).map(([id,stamp])=>{
+      const item=Q[id];
+      return item&&sign(item)===stamp?`<a href="?review=${encodeURIComponent(item.rid)}:${item.n}" target="_blank" rel="noopener noreferrer">${escHtml(item.rlabel+" "+item.n+"번")} ↗</a>`:"";
+    }).join(" ").trim();
+    return links?`<div class="ref" style="margin-top:0">같은 문제가 그대로 나온 회차<br>${links}</div>`:"";
+  }
+  function sources(x){
+    const list=[...(x.refs||[])];
+    for(const entry of x.compare?.[1]||[])for(const ref of ideas[entry.replace(/^\d:/,"")]?.refs||[])list.push(ref);
+    const seen=new Set();
+    const links=list.filter(([,url])=>!seen.has(url)&&seen.add(url)).map(([label,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escHtml(url)}">${escHtml(label)} ↗</a>`).join(" ");
+    return links?`<div class="ref">근거 자료<br>${links}</div>`:"";
+  }
+  function deepHtml(it,x,mine){
+    const wrong=mine&&mine!==it.a&&mine>=1&&mine<=4;
+    const cards=it.o.map((o,i)=>{
+      const n=i+1,selected=n===mine,right=n===it.a;
+      const label=right?(selected?"내 답 · 정답":"정답"):(selected?"내 답 · 오답":"제외");
+      return `<div class="choice${right?" isKey":selected?" isMine":""}"><span class="optionWords"><span class="sign">${MARK[n]}</span><span class="badge">${label}</span>${o}</span><span class="why">${rich(x.why[i])}</span></div>`;
+    }).join("");
+    const [topic,picks,end]=x.compare||[];
+    const compared=(picks||[]).map(idea).join("");
+    const quiz=(x.quiz||[]).map(([q,a])=>`<details class="quiz"><summary>연습문제 · ${escHtml(q)}</summary><p>${rich(a)}</p></details>`).join("");
+    return `<section class="reasonNote deep" aria-label="개념 다시 보기"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번 · 정답 ${MARK[it.a]}</div><h3>${escHtml(x.title)}</h3>${flow(x.answer)}${wrong?`<div class="think"><strong>내 선택 ${MARK[mine]} · 왜 틀렸을까요?</strong>${rich(x.why[mine-1])}</div>`:""}<div class="think"><strong>무엇을 묻나요</strong>${rich(x.ask)}</div>${part("처음 배우는 개념",x.idea?flow(x.idea):"")}${part("계산 순서",x.steps?`<ol class="calcSteps">${x.steps.map(t=>`<li>${rich(t)}</li>`).join("")}</ol>`:"")}${part("보기별 해설",cards)}${compared||end?part("비교 학습 · "+topic,compared+(end?`<p class="basis">${rich(end)}</p>`:"")):""}${part("암기 요령",x.tip?flow(x.tip):"")}${part("다른 회차에서는 이렇게 나왔어요",twins(x)+pastExams(it,x))}${part("스스로 확인하기",quiz)}${sources(x)}</section>`;
+  }
   function html(id,mine){
     const it=Q[id];
     if(!it||!isTarget())return "";
+    if(!written(it)&&waiting(it.rid)){
+      setTimeout(wake,0);
+      return `<section class="reasonNote" data-wait="${id}" data-mine="${Number(mine)||0}"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번</div><p>상세해설을 불러오고 있어요.</p></section>`;
+    }
+    const more=study(it);
+    if(more)return deepHtml(it,more,mine);
     const row=written(it),neg=plainNeg.test(tidy(it.q)),u=row?null:lesson(it);
     const base=row?null:evidence(it,neg);
     const why=row?row.slice(2,6):base.options;
@@ -452,10 +549,12 @@ const Review = (function buildReview(){
     if(!it)return;
     const box=document.createElement("dialog");
     box.id="reviewSample";
-    box.innerHTML=`<div class="sampleTop"><b>해설 미리보기 · ${it.rlabel} ${it.n}번</b><button type="button" class="btn quiet">닫기</button></div><div class="questionPair"><div class="sampleQuestion"><h2>${it.q}</h2>${it.fig||""}${it.o.map((o,i)=>`<p>${MARK[i+1]} ${o}</p>`).join("")}<div class="verdict ok"><b>정답 ${MARK[it.a]}</b><p>${basic(it)}</p></div></div>${html(id,0)}</div>`;
+    box.innerHTML=`<div class="sampleTop"><b>해설 미리보기 · ${it.rlabel} ${it.n}번</b><button type="button" class="btn quiet">닫기</button></div><div class="questionPair"><div class="sampleQuestion"><h2>${it.q}</h2>${it.fig||""}${it.o.map((o,i)=>`<p>${MARK[i+1]} ${o}</p>`).join("")}<div class="verdict ok"><b>정답 ${MARK[it.a]}</b><p data-basic="${id}">${basic(it)}</p></div></div>${html(id,0)}</div>`;
     box.querySelector("button").onclick=()=>box.close();
     box.addEventListener("close",()=>{box.remove();history.replaceState(null,"",location.pathname+location.hash)});
     document.body.appendChild(box);box.showModal();
   }
-  return {html,sample,isTarget,sign,written,basic};
+  return {html,sample,isTarget,sign,written,basic,study,prepare,addPack,addCards};
 })();
+window.CBT_PACK=Review.addPack;
+window.CBT_CARDS=Review.addCards;

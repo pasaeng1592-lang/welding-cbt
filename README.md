@@ -12,3 +12,16 @@
 - 원본 도식·사진 및 풀이 그림(SVG) 내장
 - 회차별 문제지 / 문제+해설 PDF 인쇄 및 텍스트 복사
 - 라이트/다크 색상 반전 및 상단 자격증 분야 이동 바 지원
+
+## 문항별 상세해설 (피복아크 · CO₂용접기능사)
+- `review-data.js` · `review.js` 안의 `quickChecks` / `relatedExamples` / `studyNotes`: 처음에 쓴 해설 401문항이에요. 그대로 둬요.
+- `review/<회차>.js`: 그 뒤에 쓴 회차별 상세해설이에요. 그 회차 문제를 볼 때만 불러와서 첫 화면이 무거워지지 않아요.
+- `review/cards.js`: 비교 학습 카드(용접법 · 결함 · 재료 · 가스 …)예요. 문항의 `compare` 에서 이름으로 불러 써요.
+- `review/check.js`: 확인값(`Review.sign`), 관련 기출, 카드 이름, 진행률을 검사해요.
+
+```
+node review/check.js           # 진행률과 고칠 곳 보기
+node review/check.js --write   # 통과하면 review.js 의 묶음 목록과 index.html 의 버전 갱신
+```
+
+문항 한 개의 칸: `sign` 확인값 · `title` 핵심 · `answer` 정답 단서 · `ask` 무엇을 묻나 · `idea` 개념 · `steps` 계산 순서 · `why` 보기별 해설 4개 · `compare` [제목, 카드들, 마무리] · `tip` 암기 · `past` 관련 기출 [문항, 확인값, 달라진 점, 풀이] · `same` 똑같이 나온 회차 · `quiz` 연습문제 · `refs` 출처 · `basic` 기본 해설 보충.
