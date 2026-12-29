@@ -668,8 +668,8 @@ body.printing-open { overflow: hidden; }
 </style>
 <script src="./concepts.js?v=intro1"></script>
 <script src="./basics.js?v=intro1"></script>
-<script src="./review-data.js?v=253977b695-140096"></script>
-<script src="./review.js?v=4"></script>
+<script src="./review-data.js?v=98e3070baf-153459"></script>
+<script src="./review.js?v=98e3070baf-36854"></script>
 <script src="./calc.js"></script>
 <script>
 /* ---------- 종목별 메타데이터 및 회차 데이터 ---------- */
@@ -933,7 +933,7 @@ function renderHome() {
         const it = Q[id];
         return `<details><summary><span class="n">${it.rlabel} ${it.n}번</span>${it.q}</summary><div class="body">` + (it.fig ? `<div class="fig">${it.fig}</div>` : "") +
           `<p class="ans">정답 ${MARK[it.a]} ${it.o[it.a - 1]}</p>` +
-          `<p class="exp">${it.ex}</p>${seeHTML(it)}` +
+          `<p class="exp">${typeof Review!=="undefined"&&Review.basic?Review.basic(it):it.ex}</p>${seeHTML(it)}` +
           `<div class="ai-row"><button class="btn-ai" type="button" data-ai="${id}" data-mine="${hEntry(id)?.[4] || 0}">✨ Gemini에게 물어보기</button></div>` +
           `${typeof Review !== "undefined" && Review.isTarget() ? Review.html(id,hEntry(id)?.[4]) : (typeof Basics !== "undefined") ? Basics.hint(id) : ""}</div></details>`;
       }).join("") + `</div>`;
@@ -1051,7 +1051,7 @@ function renderQ() {
     const ok = S.ans[id] === it.a;
     ex.className = "verdict " + (ok ? "ok" : "ng");
     ex.innerHTML = `<div class="v">${ok ? "맞았어요" : "틀렸어요"}</div>` +
-      `<p class="ans">정답 ${MARK[it.a]} ${it.o[it.a - 1]}</p><p class="exp">${it.ex}</p>` +
+      `<p class="ans">정답 ${MARK[it.a]} ${it.o[it.a - 1]}</p><p class="exp">${typeof Review!=="undefined"&&Review.basic?Review.basic(it):it.ex}</p>` +
       `<p class="src">${it.rlabel} ${it.n}번${it.r != null ? ` · 정답률 ${it.r}%` : ""}</p>${seeHTML(it)}<div class="ai-row"><button class="btn-ai${ok ? " subtle" : ""}" type="button" data-ai="${id}" data-mine="${S.ans[id]}">✨ ${ok ? "이 문제 Gemini에게 더 물어보기" : "틀린 문제 Gemini에게 물어보기"}</button></div>`;
     if (!ok && typeof Basics !== "undefined" && (typeof Review === "undefined" || !Review.isTarget())) ex.insertAdjacentHTML("beforeend", Basics.hint(id));
     ex.hidden = false;
@@ -1131,7 +1131,7 @@ function reviewHTML(ids, ans) {
     return `<details><summary><span class="n">${it.n}번</span>${it.q}</summary><div class="body">` + (it.fig ? `<div class="fig">${it.fig}</div>` : "") +
       `<p class="ans">정답 ${MARK[it.a]} ${it.o[it.a - 1]}</p>` +
       `<p class="mine">${mine ? `내 답 ${MARK[mine]} ${it.o[mine - 1]}` : "안 풀었어요"}</p>` +
-      `<p class="exp">${it.ex}</p><p class="src">${it.rlabel} ${it.n}번</p>${seeHTML(it)}<div class="ai-row"><button class="btn-ai" type="button" data-ai="${id}" data-mine="${mine || 0}">✨ Gemini에게 물어보기</button></div>${typeof Review !== "undefined" && Review.isTarget() ? Review.html(id,mine) : typeof Basics !== "undefined" ? Basics.hint(id) : ""}</div></details>`;
+      `<p class="exp">${typeof Review!=="undefined"&&Review.basic?Review.basic(it):it.ex}</p><p class="src">${it.rlabel} ${it.n}번</p>${seeHTML(it)}<div class="ai-row"><button class="btn-ai" type="button" data-ai="${id}" data-mine="${mine || 0}">✨ Gemini에게 물어보기</button></div>${typeof Review !== "undefined" && Review.isTarget() ? Review.html(id,mine) : typeof Basics !== "undefined" ? Basics.hint(id) : ""}</div></details>`;
   }).join("") + `</div>`;
 }
 function finishPractice() {
