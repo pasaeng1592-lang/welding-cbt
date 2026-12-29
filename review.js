@@ -13,11 +13,12 @@ const Review = (function buildReview(){
   // 값은 파일 내용으로 만든 버전이고 node review/check.js --write 가 채워요.
   const packs={
     "co2-2015-10-10":"91e0fa70a3-43614",
-    "co2-2015-07-19":"061b3ec76f-58371",
-    "cards":"3337f63e31-91535",
+    "co2-2015-07-19":"1d465d9d8d-58396",
+    "co2-2015-04-04":"a743182b31-55416",
+    "cards":"472846f63f-101960",
     "2025-01-01":"d3dfe74fd4-46463",
     "2024-07-02":"fb8282413e-60859",
-    "2024-01-01":"f3092dd726-57552"
+    "2024-01-01":"bd054c5e29-57645"
   };
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
