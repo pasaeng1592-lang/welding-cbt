@@ -14,9 +14,10 @@ const Review = (function buildReview(){
   const packs={
     "co2-2015-10-10":"91e0fa70a3-43614",
     "co2-2015-07-19":"061b3ec76f-58371",
-    "cards":"bd70e441db-82736",
+    "cards":"3337f63e31-91535",
     "2025-01-01":"d3dfe74fd4-46463",
-    "2024-07-02":"fb8282413e-60859"
+    "2024-07-02":"fb8282413e-60859",
+    "2024-01-01":"f3092dd726-57552"
   };
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
