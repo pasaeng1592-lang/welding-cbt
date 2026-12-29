@@ -15,10 +15,11 @@ const Review = (function buildReview(){
     "co2-2015-10-10":"91e0fa70a3-43614",
     "co2-2015-07-19":"1d465d9d8d-58396",
     "co2-2015-04-04":"a743182b31-55416",
-    "cards":"472846f63f-101960",
+    "cards":"dc9afedb7d-108943",
     "2025-01-01":"d3dfe74fd4-46463",
     "2024-07-02":"fb8282413e-60859",
-    "2024-01-01":"bd054c5e29-57645"
+    "2024-01-01":"bd054c5e29-57645",
+    "2023-07-02":"12eb0c99ec-53551"
   };
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
