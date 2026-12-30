@@ -38,8 +38,8 @@ const Review = (function buildReview(){
     "2020-07-02":"3f71817ce0-48701",
     "2020-01-01":"ee10d40384-48868",
     "2019-07-02":"1c85aa0c95-12462",
-    "2018-07-02":"4ff4c3661c-9524",
-    "co2-2012-10-20":"c143ab4c41-10708"
+    "2018-07-02":"6d41c9602d-44771",
+    "co2-2012-10-20":"295385b0ed-46124"
   };
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
