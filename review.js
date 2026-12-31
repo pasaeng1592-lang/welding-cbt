@@ -42,8 +42,8 @@ const Review = (function buildReview(){
     "co2-2012-10-20":"ad169a47c3-66733",
     "2018-01-01":"cd8063c5d3-66522",
     "co2-2012-07-22":"4033cb02-68821",
-    "2017-07-02":"db20866cb8-27898",
-    "co2-2012-04-08":"da27f50c89-15861"
+    "2017-07-02":"79a9fc49-40935",
+    "co2-2012-04-08":"5a337907-30282"
   };
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
