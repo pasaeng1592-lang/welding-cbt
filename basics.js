@@ -65,6 +65,8 @@ const Basics = (() => {
     return courses.get(k);
   }
   const states=new Map();
+  /* 다른 기기에서 확인한 것이 합쳐지면(sync.js) 읽어 둔 결과에도 더한다 */
+  document.addEventListener("cbt-sync",()=>{for(const [k,s] of states)Object.assign(s.results,lsGet("cbt-intro-v1-"+k)?.results)});
   function progress(){
     if(!states.has(key())){
       const saved=lsGet("cbt-intro-v1-"+key());
