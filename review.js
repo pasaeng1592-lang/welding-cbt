@@ -27,7 +27,7 @@ const Review = (function buildReview(){
     "co2-2012-10-20":"ad169a47c3-66733",
     "co2-2012-07-22":"237fff40b8-68821",
     "co2-2012-04-08":"86ef10d5e9-57874",
-    "co2-2012-02-12":"2a8c3a7472-18124",
+    "co2-2012-02-12":"38da5a6ade-35791",
     "cards":"6dd426a90b-159075",
     "2025-01-01":"d3dfe74fd4-46463",
     "2024-07-02":"fb8282413e-60859",
@@ -45,7 +45,7 @@ const Review = (function buildReview(){
     "2018-07-02":"b9df0738f6-63208",
     "2018-01-01":"cd8063c5d3-66522",
     "2017-07-02":"48a73f972f-60063",
-    "2017-01-01":"c306c76824-36660"
+    "2017-01-01":"8c5c934e06-54717"
   };
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
