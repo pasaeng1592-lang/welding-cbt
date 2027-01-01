@@ -30,7 +30,9 @@ const Review = (function buildReview(){
     "co2-2012-07-22":"0425455dd3-75046",
     "co2-2012-04-08":"386cc68d22-61111",
     "co2-2012-02-12":"d8c769e9e6-53851",
-    "cards":"6dd426a90b-159075",
+    "cards":"da126ac413-162042",
+    "2027-law":"3219d4afb9-16417",
+    "2027-cbt1":"fffd1a53b8-49002",
     "2026-07-02":"fd2a3f861e-74222",
     "2026-01-01":"d4c3a8bb8e-70372",
     "2025-01-01":"d3dfe74fd4-46463",
@@ -512,11 +514,13 @@ const Review = (function buildReview(){
     "co2-2016-04-02:58":[2634894985,["co2-2015-10-10:60",3855645772]],
     "co2-2016-04-02:59":[3163830415,["co2-2014-04-06:29",1023600979]],
     "co2-2016-04-02:60":[1174426378,["co2-2014-10-11:54",2158133128]]};
+  // CO2에서 공통 복원 회차를 풀 때는 피복아크에만 있는 기출도 이어서 보여 줘요.
+  const seek=id=>typeof findQ==="function"?findQ(id):Q[id];
   function otherExams(it){
     const group=relatedExamples[it.id];
     if(!group || group[0]!==sign(it))return "";
     const rows=group.slice(1).map(([id,stamp,prompt,answer])=>{
-      const item=Q[id];
+      const item=seek(id);
       if(!item || item.rid===it.rid || sign(item)!==stamp)return "";
       const label=escHtml(item.rlabel+" "+item.n+"번");
       return `<div class="choice"><div class="ref" style="margin-top:0"><a href="?review=${encodeURIComponent(item.rid)}:${item.n}" target="_blank" rel="noopener noreferrer">${label} · 원문 보기 ↗</a></div>${escHtml(prompt||tidy(item.q))}<details><summary>${plainNeg.test(tidy(item.q))?"이 문제에서 고를 보기 · 틀린 내용 또는 제외 대상":"이 문제에서 고를 보기"}</summary><p>${escHtml(answer||MARK[item.a]+" "+tidy(item.o[item.a-1]))}</p></details></div>`;
@@ -535,7 +539,7 @@ const Review = (function buildReview(){
   }
   function pastExams(it,x){
     return (x.past||[]).map(([id,stamp,change,answer])=>{
-      const item=Q[id];
+      const item=seek(id);
       if(!item||item.rid===it.rid||sign(item)!==stamp)return "";
       const label=escHtml(item.rlabel+" "+item.n+"번");
       return `<div class="choice"><div class="ref" style="margin-top:0"><a href="?review=${encodeURIComponent(item.rid)}:${item.n}" target="_blank" rel="noopener noreferrer">${label} · 원문 보기 ↗</a></div><p><b>${item.q}</b>${item.fig?" (그림은 원문에서 확인하세요)":""}</p><p class="pastOpts">${item.o.map((o,i)=>`<span>${MARK[i+1]} ${o}</span>`).join("")}</p>${change?`<p class="basis"><b>달라진 점</b> ${rich(change)}</p>`:""}<details><summary>정답과 풀이 펼치기</summary><p><b>${MARK[item.a]} ${item.o[item.a-1]}</b></p>${answer?`<p>${rich(answer)}</p>`:""}</details></div>`;
@@ -543,7 +547,7 @@ const Review = (function buildReview(){
   }
   function twins(x){
     const links=(x.same||[]).map(([id,stamp])=>{
-      const item=Q[id];
+      const item=seek(id);
       return item&&sign(item)===stamp?`<a href="?review=${encodeURIComponent(item.rid)}:${item.n}" target="_blank" rel="noopener noreferrer">${escHtml(item.rlabel+" "+item.n+"번")} ↗</a>`:"";
     }).join(" ").trim();
     return links?`<div class="ref" style="margin-top:0">같은 문제가 그대로 나온 회차<br>${links}</div>`:"";
@@ -565,7 +569,7 @@ const Review = (function buildReview(){
     const [topic,picks,end]=x.compare||[];
     const compared=(picks||[]).map(idea).join("");
     const quiz=(x.quiz||[]).map(([q,a])=>`<details class="quiz"><summary>연습문제 · ${escHtml(q)}</summary><p>${rich(a)}</p></details>`).join("");
-    return `<section class="reasonNote deep" aria-label="개념 다시 보기"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번 · 정답 ${MARK[it.a]}</div><h3>${escHtml(x.title)}</h3>${flow(x.answer)}${wrong?`<div class="think"><strong>내 선택 ${MARK[mine]} · 왜 틀렸을까요?</strong>${rich(x.why[mine-1])}</div>`:""}<div class="think"><strong>무엇을 묻나요</strong>${rich(x.ask)}</div>${part("처음 배우는 개념",x.idea?flow(x.idea):"")}${part("계산 순서",x.steps?`<ol class="calcSteps">${x.steps.map(t=>`<li>${rich(t)}</li>`).join("")}</ol>`:"")}${part("보기별 해설",cards)}${compared||end?part("비교 학습 · "+topic,compared+(end?`<p class="basis">${rich(end)}</p>`:"")):""}${part("암기 요령",x.tip?flow(x.tip):"")}${part("다른 회차에서는 이렇게 나왔어요",twins(x)+pastExams(it,x))}${part("스스로 확인하기",quiz)}${sources(x)}</section>`;
+    return `<section class="reasonNote deep" aria-label="개념 다시 보기"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번 · 정답 ${MARK[it.a]}</div><h3>${escHtml(x.title)}</h3>${flow(x.answer)}${wrong?`<div class="think"><strong>내 선택 ${MARK[mine]} · 왜 틀렸을까요?</strong>${rich(x.why[mine-1])}</div>`:""}<div class="think"><strong>무엇을 묻나요</strong>${rich(x.ask)}</div>${part("처음 배우는 개념",x.idea?flow(x.idea):"")}${part("계산 순서",x.steps?`<ol class="calcSteps">${x.steps.map(t=>`<li>${rich(t)}</li>`).join("")}</ol>`:"")}${part("보기별 해설",cards)}${compared||end?part("비교 학습 · "+topic,compared+(end?`<p class="basis">${rich(end)}</p>`:"")):""}${part("암기 요령",x.tip?flow(x.tip):"")}${part(it.made?"비슷한 기출은 이렇게 나왔어요":"다른 회차에서는 이렇게 나왔어요",twins(x)+pastExams(it,x))}${part("스스로 확인하기",quiz)}${sources(x)}</section>`;
   }
   function html(id,mine){
     const it=Q[id];

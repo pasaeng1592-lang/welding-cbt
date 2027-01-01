@@ -182,7 +182,7 @@ const Basics = (() => {
         ${found.length?btn("practice","관련 기출 "+Math.min(3,found.length)+"문제"):""}
         ${err.length?btn("wrong","관련 오답 "+Math.min(5,err.length)+"문제"):""}
         </div>
-        <small>${found.length?"관련 문제는 수록된 전체 회차에서 핵심어로 찾습니다. ":""}${key()==="weld_co2"?"기출은 구 특수용접기능사 자료입니다. ":""}${lsOK?"확인 진도는 이 브라우저에 저장됩니다.":"저장소를 쓸 수 없어 새로고침하면 확인 진도가 사라집니다."}</small>
+        <small>${found.length?"관련 문제는 수록된 전체 회차에서 핵심어로 찾습니다. ":""}${key()==="weld_co2"?"기출은 구 특수용접기능사 기출과 피복아크 공통 CBT 복원입니다. ":""}${lsOK?"확인 진도는 이 브라우저에 저장됩니다.":"저장소를 쓸 수 없어 새로고침하면 확인 진도가 사라집니다."}</small>
       </article>
       <div class="baseRef"><b>더 읽기</b> · ${sources}<br>필기 학습용입니다. 구기출의 법령·규격은 시행 시점에 따라 다를 수 있습니다. 실제 작업에는 현행 규정과 장비별 절차를 따르세요.</div>`;
     els("baseQuery").oninput=e=>{query=e.target.value;els("baseList").innerHTML=outline()};
