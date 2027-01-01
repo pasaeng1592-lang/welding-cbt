@@ -33,13 +33,14 @@ function packs() {
   return { out, cards };
 }
 function check() {
+  const REPLACE = new Set(["2026-07-02", "2026-01-01", "co2-2016-07-10", "co2-2016-04-02"]);
   const { html, Q, order, old } = load(), { out, cards } = packs(), bad = [], say = (id, m) => bad.push(id + " · " + m);
   const plain = v => JSON.stringify(v ?? "");
   for (const [rid, items] of Object.entries(out)) for (const [n, x] of Object.entries(items)) {
     const id = rid + ":" + n, it = Q[id];
     if (!it) { say(id, "없는 문항"); continue; }
     if (x.sign !== it.sign) say(id, "확인값이 문제와 달라요");
-    if (old[id] && old[id][0] === it.sign) say(id, "먼저 쓴 해설과 겹쳐요");
+    if (!REPLACE.has(rid) && old[id] && old[id][0] === it.sign) say(id, "먼저 쓴 해설과 겹쳐요");
     for (const k of ["title", "answer", "ask", "why", "tip", "quiz"]) if (!x[k] || !x[k].length) say(id, k + " 비어 있음");
     if (x.why?.length !== 4 || x.why.some(t => !t || t.length < 12)) say(id, "보기별 해설 4개가 아니거나 너무 짧음");
     if (/undefined|\{[1-4a]\}|\bTODO\b/.test(plain(x))) say(id, "채우지 않은 자리");

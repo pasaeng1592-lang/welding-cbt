@@ -89,7 +89,7 @@ const Review = (function buildReview(){
   // 먼저 쓴 해설(CBT_REASONS)이 있으면 그대로 두고, 확인값이 지금 문제와 같을 때만 상세해설을 써요.
   function study(it){
     const x=deep.get(it.id);
-    return x&&!written(it)&&x.sign===sign(it)&&x.why?.length===4?x:null;
+    return x&&x.sign===sign(it)&&x.why?.length===4?x:null;
   }
   function wake(again){
     for(const el of document.querySelectorAll(".reasonNote[data-wait]"))if(!el.closest("details:not([open])"))prepare(el.dataset.wait.split(":")[0],again);
@@ -566,7 +566,7 @@ const Review = (function buildReview(){
   function html(id,mine){
     const it=Q[id];
     if(!it||!isTarget())return "";
-    if(!written(it)&&waiting(it.rid)){
+    if(waiting(it.rid)){
       setTimeout(wake,0);
       return `<section class="reasonNote" data-wait="${id}" data-mine="${Number(mine)||0}"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번</div><p>상세해설을 불러오고 있어요.</p></section>`;
     }
