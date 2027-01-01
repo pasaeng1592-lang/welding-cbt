@@ -12,7 +12,7 @@ const Review = (function buildReview(){
   // 회차별 상세해설(review/<회차>.js)과 비교 학습 카드(review/cards.js)는 그 회차 문제를 볼 때 한 번만 불러와요.
   // 값은 파일 내용으로 만든 버전이고 node review/check.js --write 가 채워요.
   const packs={
-    "co2-2016-07-10":"b9f8498afd-41593",
+    "co2-2016-07-10":"664ebe771a-61834",
     "co2-2015-10-10":"91e0fa70a3-43614",
     "co2-2015-07-19":"1d465d9d8d-58396",
     "co2-2015-04-04":"249c7e4745-55324",
