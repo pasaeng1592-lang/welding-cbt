@@ -1,5 +1,10 @@
 const Review = (function buildReview(){
-  const isTarget=()=>typeof CUR_KEY==="undefined"||CUR_KEY==="weld_co2"||CUR_KEY==="weld_arc";
+  // 용접기사는 상세해설을 쓴 문항(회차 파일이 있고 gaps에 없는 번호)에만 보여 줘요. 두 기능사는 모든 문항에 보여 줘요.
+  const isTarget=id=>{
+    if(typeof CUR_KEY==="undefined"||CUR_KEY==="weld_co2"||CUR_KEY==="weld_arc")return true;
+    const it=CUR_KEY==="weld_eng"&&id&&Q[id];
+    return !!it&&!!packs[it.rid]&&!(gaps[it.rid]||[]).includes(it.n);
+  };
   const tidy=s=>String(s||"").replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,"($1)÷($2)").replace(/<sup>/g,"^").replace(/<br\s*\/?>|<\/li>/gi," ").replace(/<[^>]*>/g,"").replaceAll("&nbsp;"," ").replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&amp;","&").replace(/\s+/g," ").trim();
   const norm=s=>tidy(s).toLowerCase().replace(/[^\da-z가-힣]/g,"");
   const plainNeg=/아닌\s*(것|내용|항목|경우|방법|이유|사항|기호|법|재료|종류|요인|뜻|대상)|않[은는]\s*(것|내용|항목|경우|사항|방법|대상)|틀린|틀리게|부적절한|부적당한|단점이\s*아닌|잘\s*못|(?:거리|관계|관련[성도]?)[가이]?\s*(?:가장\s*)?(?:먼|적은|작은|없는)|관련[성이 ]*가?\s*가장\s*(작|적)|해당[^\s]*\s*않|볼\s*수\s*없|옳지\s*못/;
@@ -31,6 +36,7 @@ const Review = (function buildReview(){
     "co2-2012-04-08":"386cc68d22-61111",
     "co2-2012-02-12":"d8c769e9e6-53851",
     "cards":"da126ac413-162042",
+    "cards-eng":"1a1b3b4ec3-173",
     "2027-law":"3219d4afb9-16417",
     "2027-cbt1":"fffd1a53b8-49002",
     "2026-07-02":"fd2a3f861e-74222",
@@ -72,6 +78,9 @@ const Review = (function buildReview(){
     "2012-04-08":"6af6aa3bd7-55083",
     "2012-02-12":"d10ec1aba2-57861"
   };
+  // 아직 상세해설이 없는 용접기사 번호예요. check.js --write 가 채워요.
+  const gaps={};
+  const parts=rid=>["cards",...(typeof CUR_KEY!=="undefined"&&CUR_KEY==="weld_eng"?["cards-eng"]:[]),rid];
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
     if(!packs[name]||pulled.has(name))return;
@@ -83,13 +92,13 @@ const Review = (function buildReview(){
     document.head.appendChild(tag);
   }
   function prepare(rid,again){
-    if(!isTarget()||!packs[rid])return;
-    for(const name of ["cards",rid]){
+    if(!packs[rid])return;
+    for(const name of parts(rid)){
       if(again&&pulled.get(name)==="no")pulled.delete(name);
       pull(name);
     }
   }
-  const waiting=rid=>!!packs[rid]&&["cards",rid].some(name=>packs[name]&&!/^(ok|no)$/.test(pulled.get(name)||""));
+  const waiting=rid=>!!packs[rid]&&parts(rid).some(name=>packs[name]&&!/^(ok|no)$/.test(pulled.get(name)||""));
   function addPack(rid,items){for(const n of Object.keys(items))deep.set(rid+":"+n,items[n])}
   function addCards(items){Object.assign(ideas,items)}
   // 먼저 쓴 해설(CBT_REASONS)이 있으면 그대로 두고, 확인값이 지금 문제와 같을 때만 상세해설을 써요.
@@ -397,7 +406,7 @@ const Review = (function buildReview(){
   };
   function studyNote(it){
     const note=studyNotes[it.id];
-    return note&&isTarget()&&note[0]===sign(it)&&written(it)?note:null;
+    return note&&isTarget(it.id)&&note[0]===sign(it)&&written(it)?note:null;
   }
   function basic(it){
     const brief=studyNote(it)?.[1]||study(it)?.basic;
@@ -573,7 +582,7 @@ const Review = (function buildReview(){
   }
   function html(id,mine){
     const it=Q[id];
-    if(!it||!isTarget())return "";
+    if(!it||!isTarget(id))return "";
     if(waiting(it.rid)){
       setTimeout(wake,0);
       return `<section class="reasonNote" data-wait="${id}" data-mine="${Number(mine)||0}"><div class="eyebrow">개념 다시 보기 · ${it.rlabel} ${it.n}번</div><p>상세해설을 불러오고 있어요.</p></section>`;
@@ -602,9 +611,9 @@ const Review = (function buildReview(){
   }
   function sample(){
     const m=/^\?review=([a-z0-9-]+):(\d+)$/.exec(location.search);
-    if(!m||!isTarget())return;
+    if(!m)return;
     const id=m[1]+":"+m[2],it=Q[id];
-    if(!it)return;
+    if(!it||!isTarget(id))return;
     const box=document.createElement("dialog");
     box.id="reviewSample";
     box.innerHTML=`<div class="sampleTop"><b>해설 미리보기 · ${it.rlabel} ${it.n}번</b><button type="button" class="btn quiet">닫기</button></div><div class="questionPair"><div class="sampleQuestion"><h2>${it.q}</h2>${it.fig||""}${it.o.map((o,i)=>`<p>${MARK[i+1]} ${o}</p>`).join("")}<div class="verdict ok"><b>정답 ${MARK[it.a]}</b><p data-basic="${id}">${basic(it)}</p></div></div>${html(id,0)}</div>`;

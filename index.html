@@ -679,7 +679,7 @@ body.printing-open { overflow: hidden; }
 <script src="./concepts.js?v=law1"></script>
 <script src="./basics.js?v=law1"></script>
 <script src="./review-data.js?v=5de0e3af83-153459"></script>
-<script src="./review.js?v=8afb2ada0d-45772"></script>
+<script src="./review.js?v=588e5001c7-46189"></script>
 <script src="./calc.js"></script>
 <script>
 /* ---------- 종목별 메타데이터 및 회차 데이터 ---------- */
@@ -970,7 +970,7 @@ function renderHome() {
           `<p class="ans">정답 ${MARK[it.a]} ${it.o[it.a - 1]}</p>` +
           `<p class="exp" data-basic="${id}">${typeof Review!=="undefined"&&Review.basic?Review.basic(it):it.ex}</p>${seeHTML(it)}` +
           `<div class="ai-row"><button class="btn-ai" type="button" data-ai="${id}" data-mine="${hEntry(id)?.[4] || 0}">✨ Gemini에게 물어보기</button></div>` +
-          `${typeof Review !== "undefined" && Review.isTarget() ? Review.html(id,hEntry(id)?.[4]) : (typeof Basics !== "undefined") ? Basics.hint(id) : ""}</div></details>`;
+          `${typeof Review !== "undefined" && Review.isTarget(id) ? Review.html(id,hEntry(id)?.[4]) : (typeof Basics !== "undefined") ? Basics.hint(id) : ""}</div></details>`;
       }).join("") + `</div>`;
   }
   els("pane-wrong").innerHTML = h;
@@ -1089,11 +1089,11 @@ function renderQ() {
     ex.innerHTML = `<div class="v">${ok ? "맞았어요" : "틀렸어요"}</div>` +
       `<p class="ans">정답 ${MARK[it.a]} ${it.o[it.a - 1]}</p><p class="exp" data-basic="${id}">${typeof Review!=="undefined"&&Review.basic?Review.basic(it):it.ex}</p>` +
       `<p class="src">${it.rlabel} ${it.n}번${it.r != null ? ` · 정답률 ${it.r}%` : ""}</p>${seeHTML(it)}<div class="ai-row"><button class="btn-ai${ok ? " subtle" : ""}" type="button" data-ai="${id}" data-mine="${S.ans[id]}">✨ ${ok ? "이 문제 Gemini에게 더 물어보기" : "틀린 문제 Gemini에게 물어보기"}</button></div>`;
-    if (!ok && typeof Basics !== "undefined" && (typeof Review === "undefined" || !Review.isTarget())) ex.insertAdjacentHTML("beforeend", Basics.hint(id));
+    if (!ok && typeof Basics !== "undefined" && (typeof Review === "undefined" || !Review.isTarget(id))) ex.insertAdjacentHTML("beforeend", Basics.hint(id));
     ex.hidden = false;
   } else ex.hidden = true;
   const side = els("reviewSide");
-  const showReview = reveal && typeof Review !== "undefined" && Review.isTarget();
+  const showReview = reveal && typeof Review !== "undefined" && Review.isTarget(id);
   side.hidden = !showReview;
   side.innerHTML = showReview ? Review.html(id, S.ans[id]) : "";
   els("play").classList.toggle("withReview", showReview);
@@ -1167,7 +1167,7 @@ function reviewHTML(ids, ans) {
     return `<details><summary><span class="n">${it.n}번</span>${it.q}</summary><div class="body">` + (it.fig ? `<div class="fig">${it.fig}</div>` : "") +
       `<p class="ans">정답 ${MARK[it.a]} ${it.o[it.a - 1]}</p>` +
       `<p class="mine">${mine ? `내 답 ${MARK[mine]} ${it.o[mine - 1]}` : "안 풀었어요"}</p>` +
-      `<p class="exp" data-basic="${id}">${typeof Review!=="undefined"&&Review.basic?Review.basic(it):it.ex}</p><p class="src">${it.rlabel} ${it.n}번</p>${seeHTML(it)}<div class="ai-row"><button class="btn-ai" type="button" data-ai="${id}" data-mine="${mine || 0}">✨ Gemini에게 물어보기</button></div>${typeof Review !== "undefined" && Review.isTarget() ? Review.html(id,mine) : typeof Basics !== "undefined" ? Basics.hint(id) : ""}</div></details>`;
+      `<p class="exp" data-basic="${id}">${typeof Review!=="undefined"&&Review.basic?Review.basic(it):it.ex}</p><p class="src">${it.rlabel} ${it.n}번</p>${seeHTML(it)}<div class="ai-row"><button class="btn-ai" type="button" data-ai="${id}" data-mine="${mine || 0}">✨ Gemini에게 물어보기</button></div>${typeof Review !== "undefined" && Review.isTarget(id) ? Review.html(id,mine) : typeof Basics !== "undefined" ? Basics.hint(id) : ""}</div></details>`;
   }).join("") + `</div>`;
 }
 function finishPractice() {
@@ -2281,7 +2281,8 @@ function openConceptPrintSheet(intro = false) {
 }
 
 const introLink = ({ "?study=weld_arc": "weld_arc", "?study=weld_co2": "weld_co2" })[location.search];
-const reviewCert = /^\?review=co2-/.test(location.search) ? "weld_co2" : /^\?review=\d/.test(location.search) ? "weld_arc" : null;
+const reviewRound = (/^\?review=([a-z0-9-]+):/.exec(location.search) || [])[1];
+const reviewCert = reviewRound && Object.keys(ALL_ROUNDS).find(k => ALL_ROUNDS[k].some(R => R.id === reviewRound));
 loadCert(reviewCert || introLink || CUR_KEY);
 if(introLink) TAB="concept";
 showHome();

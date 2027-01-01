@@ -14,7 +14,7 @@
 - 회차별 문제지 / 문제+해설 PDF 인쇄 및 텍스트 복사
 - 라이트/다크 색상 반전 및 상단 자격증 분야 이동 바 지원
 
-## 문항별 상세해설 (피복아크 · CO₂용접기능사)
+## 문항별 상세해설 (용접기사 · 피복아크 · CO₂용접기능사)
 - `review-data.js` · `review.js` 안의 `quickChecks` / `relatedExamples` / `studyNotes`: 처음에 쓴 해설 401문항이에요. 그대로 둬요.
 - `review/<회차>.js`: 그 뒤에 쓴 회차별 상세해설이에요. 그 회차 문제를 볼 때만 불러와서 첫 화면이 무거워지지 않아요.
 - `review/2027-law.js` · `review/2027-cbt1.js`: 새로 쓴 연습 문제의 상세해설이에요. 기계설비법령은 2026년 12월 29일에 시행 중인 법과 시행령을 기준으로 썼어요.
@@ -24,6 +24,11 @@
 ```
 node review/check.js           # 진행률과 고칠 곳 보기
 node review/check.js --write   # 통과하면 review.js 의 묶음 목록과 index.html 의 버전 갱신
+node review/check.js --show 2021-08-14 1 20   # 문제, 보기, 정답, 확인값, 그림 파일, 비슷한 기출 보기
+node review/check.js --find 좌굴 하중          # 용접기사 기출에서 낱말 찾기 (확인값 포함)
+node review/check.js --cards 응력             # 비교 카드 이름 찾기
 ```
+
+용접기사는 `review/2021-08-14.js` 처럼 시험 날짜로 회차 파일을 만들어요. 쓴 문항에만 상세해설이 보이고, 아직 안 쓴 문항은 기본 해설만 보여요 (`review.js` 의 `gaps` 는 `--write` 가 채워요). 용접기사에서만 쓰는 비교 카드는 `review/cards-eng.js` 에 `we_` 로 시작하는 이름으로 넣어요. 용접기사 해설에는 정답 번호, 글 길이, 말투, 관련 기출까지 더 꼼꼼하게 검사해요.
 
 문항 한 개의 칸: `sign` 확인값 · `title` 핵심 · `answer` 정답 단서 · `ask` 무엇을 묻나 · `idea` 개념 · `steps` 계산 순서 · `why` 보기별 해설 4개 · `compare` [제목, 카드들, 마무리] · `tip` 암기 · `past` 관련 기출 [문항, 확인값, 달라진 점, 풀이] · `same` 똑같이 나온 회차 · `quiz` 연습문제 · `refs` 출처 · `basic` 기본 해설 보충.
