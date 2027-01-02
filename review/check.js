@@ -33,7 +33,7 @@ function load() {
 function packs() {
   const out = {}, cards = {}, dir = __dirname, from = {};
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "check.js")) {
-    const box = { CBT_PACK: (rid, items) => { out[rid] = items; }, CBT_CARDS: items => { for (const k of Object.keys(items)) { if (from[k]) throw new Error(`카드 이름이 겹쳐요: ${k} (${from[k]}, ${f})`); if (f === "cards-eng.js" && !/^we_/.test(k)) throw new Error("cards-eng.js의 카드 이름은 we_로 시작해요: " + k); from[k] = f; } Object.assign(cards, items); } };
+    const box = { CBT_PACK: (rid, items) => { out[rid] = items; }, CBT_CARDS: items => { for (const k of Object.keys(items)) { if (from[k]) throw new Error(`카드 이름이 겹쳐요: ${k} (${from[k]}, ${f})`); if (/^cards-eng/.test(f) && !/^we_/.test(k)) throw new Error(f + "의 카드 이름은 we_로 시작해요: " + k); from[k] = f; } Object.assign(cards, items); } };
     vm.runInNewContext(fs.readFileSync(path.join(dir, f), "utf8"), box, { filename: f });
   }
   return { out, cards };
