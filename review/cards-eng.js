@@ -741,5 +741,14 @@ CBT_CARDS({
   scene:"두 축의 최대 비틀림 전단 응력 τ = 16T/(πd³)를 같게 설계하려면 축 지름 세제곱이 토크에 비례하므로 d₂/d₁ = (D_C/D_B)^(1/3)이에요."},
 "we_prop_endm":{name:"일단 고정·타단 지지보 (지지단 모멘트 작용)",en:"Propped Cantilever with End Moment at Simple Support",
   what:["한쪽은 단순 지지단(A), 반대쪽은 고정단(B)인 길이 ℓ 부정정보의 지지단 A에 모멘트 M₀가 걸리면 지지단 반력은 R_a = 3M₀/(2ℓ), 고정단 전달 모멘트는 M₀/2예요."],
-  scene:"외팔보 끝 모멘트 처짐 M₀ℓ²/(2EI)와 반력 처짐 R_a·ℓ³/(3EI)가 상쇄된다는 조건에서 바로 유도돼요."}
+  scene:"외팔보 끝 모멘트 처짐 M₀ℓ²/(2EI)와 반력 처짐 R_a·ℓ³/(3EI)가 상쇄된다는 조건에서 바로 유도돼요."},
+"we_pos_sym":{name:"용접 자세 영문 기호 (F · H · V · O)",en:"Welding Position Symbols (Flat / Horizontal / Vertical / Overhead)",
+  what:["KS 및 AWS 용접 자세 약어는 영어 첫 글자를 따서 F = 아래보기(Flat), H = 수평(Horizontal), V = 수직(Vertical), O(또는 OH) = 위보기(Overhead)로 나타내요."],
+  scene:"작업하기 쉽고 능률이 가장 높은 자세는 아래보기(F)이고 가장 까다로운 자세는 위보기(O)예요."},
+"we_implant":{name:"임플란트 시험 (열영향부 저온 균열 시험)",en:"Implant Cold Cracking Test",
+  what:["노치를 판 작은 원기둥 시험봉(임플란트)을 모재 판 구멍에 꽂고 그 위로 비드를 한 줄 놓은 뒤, 식기 전에 일정한 정적 인장 하중을 걸어 열영향부 저온 균열 한계 응력을 구하는 시험이에요."],
+  scene:"입열량·확산성 수소량·구속 응력·모재 화학 성분이 저온 균열에 미치는 영향을 정량적으로 조사해요."},
+"we_co2_fore":{name:"CO₂ 아크 용접의 전진법과 후진법",en:"Forehand vs Backhand Technique in CO2 Welding",
+  what:["전진법(푸시)은 토치를 진행 방향 뒤로 기울여 밀고 나가므로 용접선이 잘 보이고 비드 높이가 낮고 폭이 넓은 평평한 비드(용입 얕음)가 되어 박판에 알맞아요."],
+  scene:"반대로 후진법(풀)은 아크가 용융지를 직접 파고들어 스패터가 적고 용입이 깊으며 비드 폭이 좁고 높이가 볼록해 후판에 알맞아요."}
 });
