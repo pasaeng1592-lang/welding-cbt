@@ -51,6 +51,9 @@ function strict(it, x, Q) {
   for (const t of text) {
     const open = t.replace(/['"‘“「『][^'"’”」』]*['"’”」』]/g, "");
     if (/[가-힣]다\.(\s|$|\*\*|\))/.test(open)) bad.push("'~다'로 끝나는 글: " + t.slice(0, 40));
+    if (/(요|죠)(\*\*)?!/.test(t)) bad.push("문장 끝에는 느낌표 대신 마침표를 써요: " + t.slice(0, 40));
+    if (/아까|(앞|뒤|다음|지난|이번) 회차|20\d\d년 ?\d회/.test(t)) bad.push("다른 회차는 2019-08-04 43번처럼 날짜와 번호로 적어요: " + t.slice(0, 40));
+    if (/\d초 ?(컷|만에)|소름|백발백중|보너스 문제|효자|낚[았였]|수험생|출제자/.test(t)) look.push("들뜬 말이나 출제 의도 짐작은 빼요: " + t.slice(0, 40));
     if (/기본 해설|반영했|이 사이트|채점표|작업 메모|확인 필요|보기 번호와 짝|정답이 아니에요\.?$|틀린 보기예요\.?$/.test(open)) bad.push("작업 메모나 빈말: " + t.slice(0, 40));
   }
   for (const [pid, , , answer] of x.past || []) { const p = Q[pid], c = /[①②③④]/.exec(answer || "")?.[0]; if (p && c && c !== MARK[p.a]) bad.push(`${pid}의 정답은 ${MARK[p.a]}인데 ${c}라고 적었어요`); }
