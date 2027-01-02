@@ -55,7 +55,7 @@ const Review = (function buildReview(){
     "2020-07-02":"3f71817ce0-48701",
     "2020-06-06":"a5c9df181c-154010",
     "2020-01-01":"ee10d40384-48868",
-    "2019-08-04":"b4e23ed3ef-127159",
+    "2019-08-04":"938a8115cb-157908",
     "2019-07-02":"2128cfcf20-60074",
     "2019-01-01":"9af2bb1a89-67405",
     "2018-07-02":"55d3fbdc33-70328",
@@ -83,7 +83,7 @@ const Review = (function buildReview(){
     "2012-02-12":"d10ec1aba2-57861"
   };
   // 아직 상세해설이 없는 용접기사 번호예요. check.js --write 가 채워요.
-  const gaps={"2019-08-04":[81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100]};
+  const gaps={};
   const parts=rid=>["cards",...(typeof CUR_KEY!=="undefined"&&CUR_KEY==="weld_eng"?["cards-eng"]:[]),rid];
   const pulled=new Map(),deep=new Map(),ideas=Object.create(null);
   function pull(name){
